@@ -1,103 +1,155 @@
-import Image from "next/image";
+"use client";
+import React from "react";
+import {motion} from "framer-motion";
+import {Navbar, NavbarMenu} from "@/app/components/SharedComponents/Navbar";
+import {PRIMARY_BACKGROUND, SECONDARY_BACKGROUND} from "@/app/constants/Colors";
+import Loader from "@/app/components/HomePageComponents/Loader";
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+interface MousePosition {
+    x: number;
+    y: number
 }
+
+export default function Home(): React.JSX.Element {
+
+    React.useEffect((): void => {
+        (
+            async (): Promise<void> => {
+                const locomotiveScroll = (await import("locomotive-scroll")).default;
+                new locomotiveScroll();
+            }
+        )()
+    }, []);
+
+    // MARK: States / REf
+    const videoRef: React.RefObject<HTMLVideoElement | null> = React.useRef(null);
+    const [mousePosition, setMousePosition] = React.useState<MousePosition>({x: 0, y: 0});
+    const [videoPosition, setVideoPosition] = React.useState<{ x: number; y: number }>({x: 0, y: 0});
+    const [showLoader, setShowLoader] = React.useState(true);
+
+    setTimeout(() => setShowLoader(false), 5000);
+
+
+    // MARK: Global states
+
+
+    React.useEffect(() => {
+        window.addEventListener("mousemove", (e: MouseEvent): void => {
+            setMousePosition({x: e.clientX, y: e.clientY});
+        })
+
+        return () => window.removeEventListener("mousemove", (e: MouseEvent): void => {
+            setMousePosition({x: e.clientX, y: e.clientY});
+        })
+    }, []);
+
+
+    return (
+        <motion.main
+            className={"w-screen min-h-[300vh] bg-white"}>
+            {showLoader && <Loader/>}
+            <Navbar/>
+            <NavbarMenu/>
+
+
+            {/*This is the first section / landing section*/}
+            <section
+                onMouseMove={(): void => {
+                    const rect: DOMRect | undefined = videoRef.current?.getBoundingClientRect();
+                    if (!rect) return;
+                    const left: number = rect.left + rect.width / 2
+                    const top: number = rect.top + rect.height / 2
+
+                    setVideoPosition({x: mousePosition.x - left, y: mousePosition.y - top});
+                }}
+                style={{backgroundColor: "black"}}
+                className={"w-screen h-screen text-white relative overflow-hidden !p-[10rem] "}>
+
+
+                {/*MARK: This is the content area*/}
+                <section className={"absolute w-screen h-screen z-[9] text-white"}>
+                    <h1>Hello world!</h1>
+                </section>
+
+
+                {/*MARK: This is the shader video*/}
+                <motion.video
+                    ref={videoRef}
+                    animate={{
+                        opacity: 1,
+                        left: `calc(15rem + ${videoPosition.x / 20}px)`,
+                    }}
+                    initial={{
+                        opacity: 0,
+                    }}
+                    transition={{
+                        opacity: {
+                            duration: 1,
+                            delay: 0.1
+                        },
+                        left: {
+                            duration: 1,
+                            type: "tween"
+                        }
+                    }}
+                    loop
+                    autoPlay
+                    muted
+                    preload="auto"
+                    playsInline
+                    style={{
+                        cursor: "auto",
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "fill",
+                        backgroundColor: PRIMARY_BACKGROUND,
+                        objectPosition: "50% 50%",
+                        rotate: "27deg",
+                        scale: 1.25
+                    }}
+                    className="absolute top-[-10rem] pointer-events-none"
+                    src="/HeroSectionShader.mp4"
+                />
+            </section>
+
+            <SecondSection/>
+
+            <section
+                style={{backgroundColor: "green"}} className={"w-screen h-screen text-white"}>
+            </section>
+        </motion.main>
+    );
+}
+
+function SecondSection(): React.JSX.Element {
+
+    return (
+        <motion.section
+            style={{backgroundColor: SECONDARY_BACKGROUND}}
+            className={"w-screen h-screen text-black relative"}>
+
+            <div className={"h-[100vh] w-screen fixed top-0 z-[10] -translate-y-[100vh] flex"}>
+                {
+                    [1, 2, 3, 4].map((item: number, index: number): React.JSX.Element => {
+                        return (
+                            <div
+                                style={{backgroundColor: SECONDARY_BACKGROUND}}
+                                className={"flex-1 h-full"}
+                                key={index}>
+
+                            </div>
+                        )
+                    })
+                }
+            </div>
+
+        </motion.section>
+    )
+}
+
+
+
+
+
+
+

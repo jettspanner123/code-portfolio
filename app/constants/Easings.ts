@@ -1,0 +1,1 @@
+export const HardEasing: Array<number> = [0.85, 0, 0.15, 1];
